@@ -385,6 +385,4 @@ def render_confluence_storage(report: PageWatchReport, *, actions: Optional[Watc
                            [[td(x.scope), td(x.message), td(str(x.attempts)), td(x.impact)] for x in errors]))
     else:
         parts.append(f"<p>{e(L['no_errors'])}</p>")
-    parts.append(f"<p>{e(L['footer_cmd'])}: {e(report.command_line)} | {e(L['footer_cache'])}: "
-                 f"{report.cache_hits} &amp; {report.cache_misses}</p>")
     return "\n".join(parts)

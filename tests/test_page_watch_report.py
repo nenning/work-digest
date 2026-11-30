@@ -143,11 +143,12 @@ def test_errors_table_banner_and_subject():
     assert subject == "[Digest] 13.11.2026: 2 Seiten mit Änderungen, 1 Problem(e)"
 
 
-def test_footer_writes_cache_hits_and_misses():
+def test_footer_writes_cache_hits_and_misses_to_mail_only():
     report = _report(cache_hits=12, cache_misses=3)
     html = pr.render_mail_html(report)
     assert "cache hits &amp; misses: 12 &amp; 3" in html and "Cache-Treffer" not in html
-    assert "cache hits &amp; misses: 12 &amp; 3" in pr.render_confluence_storage(report)
+    storage = pr.render_confluence_storage(report)
+    assert "cache hits" not in storage and "Aufruf" not in storage
 
 
 def test_cache_write_errors_count_as_problems():
