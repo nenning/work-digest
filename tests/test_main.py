@@ -921,7 +921,7 @@ def test_all_cosmetic_with_excluded_pages_exits_cleanly(tmp_path, monkeypatch, c
     assert "Nothing to report" in out and "3 page(s) excluded by exclude_pages" in out
 
 
-def test_excluded_count_appears_in_mailed_notices(tmp_path, monkeypatch):
+def test_excluded_count_goes_to_mail_info_not_notices(tmp_path, monkeypatch):
     monkeypatch.setattr(sys, "argv", ["main.py", "--source", "confluence"])
     send = MagicMock(return_value=True)
     with (
@@ -936,7 +936,8 @@ def test_excluded_count_appears_in_mailed_notices(tmp_path, monkeypatch):
     ):
         from digest.main import main
         main()
-    assert "3 page(s) excluded by exclude_pages" in send.call_args.kwargs["notices"]
+    assert send.call_args.kwargs["info"] == ["3 page(s) excluded by exclude_pages"]
+    assert not any("excluded" in n for n in send.call_args.kwargs["notices"])
     assert "confluence" in save.call_args.args[1]
 
 
@@ -964,9 +965,10 @@ def test_mgmt_only_excluded_pages_is_nothing_found_not_an_error(tmp_path, monkey
     assert "Nothing found" in out and "P1: 3 page(s) excluded by exclude_pages" in out
 
 
-def test_mgmt_excluded_count_appears_in_mailed_notices(tmp_path, monkeypatch):
+def test_mgmt_excluded_count_goes_to_mail_info_not_notices(tmp_path, monkeypatch):
     send = _mgmt_excluding(tmp_path, monkeypatch, [_make_ticket()])
-    assert send.call_args.kwargs["notices"] == ["P1: 3 page(s) excluded by exclude_pages"]
+    assert send.call_args.kwargs["info"] == ["P1: 3 page(s) excluded by exclude_pages"]
+    assert send.call_args.kwargs["notices"] == []
 
 
 def test_main_tests_never_annotate_the_real_config():

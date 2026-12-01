@@ -185,6 +185,7 @@ def _render_html(
     time_range: Optional[str] = None,
     timing: Optional[dict] = None,
     command_line: Optional[str] = None,
+    info: Optional[List[str]] = None,
 ) -> str:
     env = Environment(
         loader=FileSystemLoader(str(TEMPLATES_DIR)),
@@ -202,6 +203,7 @@ def _render_html(
         source_icons=SOURCE_ICONS,
         source_labels=SOURCE_LABELS,
         notices=notices or [],
+        info=info or [],
         time_range=time_range,
         timing_text=_format_timing_text(timing) if timing else None,
         command_line=command_line,
@@ -271,6 +273,7 @@ def send_via_smtp(
     m365_token: Optional[str] = None,
     command_line: Optional[str] = None,
     project_order: Optional[List[str]] = None,
+    info: Optional[List[str]] = None,
 ) -> bool:
     """Render and send the digest email via SMTP.
 
@@ -290,7 +293,7 @@ def send_via_smtp(
     n_sources = len({it.source for it in valid_items})
     _now = now if now is not None else datetime.now().astimezone()
     subject = _build_subject(config.subject_prefix, _now, n_items, n_sources)
-    html_body = _render_html(projects, general, subject, notices, time_range, timing, command_line)
+    html_body = _render_html(projects, general, subject, notices, time_range, timing, command_line, info)
 
     if dry_run:
         preview_to = smtp_cfg.sender or smtp_cfg.username
@@ -311,8 +314,9 @@ def send_mgmt_summary_via_smtp(
     notices: Optional[List[str]] = None,
     m365_token: Optional[str] = None,
     command_line: Optional[str] = None,
+    info: Optional[List[str]] = None,
 ) -> bool:
-    html_body = _render_mgmt_html(sections, subject, time_range, notices, command_line)
+    html_body = _render_mgmt_html(sections, subject, time_range, notices, command_line, info)
 
     if dry_run:
         preview_to = smtp_cfg.sender or smtp_cfg.username
@@ -368,6 +372,7 @@ def send_via_com(
     timing: Optional[dict] = None,
     command_line: Optional[str] = None,
     project_order: Optional[List[str]] = None,
+    info: Optional[List[str]] = None,
 ) -> bool:
     """Render the digest and send (or preview as draft) via Outlook Classic COM.
 
@@ -390,7 +395,7 @@ def send_via_com(
     n_sources = len({it.source for it in valid_items})
     _now = now if now is not None else datetime.now().astimezone()
     subject = _build_subject(config.subject_prefix, _now, n_items, n_sources)
-    html_body = _render_html(projects, general, subject, notices, time_range, timing, command_line)
+    html_body = _render_html(projects, general, subject, notices, time_range, timing, command_line, info)
 
     try:
         import win32com.client  # pywin32 — Windows only
@@ -447,6 +452,7 @@ def _render_mgmt_html(
     time_range: Optional[str] = None,
     notices: Optional[List[str]] = None,
     command_line: Optional[str] = None,
+    info: Optional[List[str]] = None,
 ) -> str:
     env = Environment(loader=FileSystemLoader(str(TEMPLATES_DIR)), autoescape=True)
     env.filters["safe_url"] = _safe_url
@@ -456,6 +462,7 @@ def _render_mgmt_html(
         subject=subject,
         time_range=time_range,
         notices=notices or [],
+        info=info or [],
         sections=[_render_mgmt_section(s) for s in sections],
         command_line=command_line,
     )
@@ -470,8 +477,9 @@ def send_mgmt_summary_via_com(
     time_range: Optional[str] = None,
     notices: Optional[List[str]] = None,
     command_line: Optional[str] = None,
+    info: Optional[List[str]] = None,
 ) -> bool:
-    html_body = _render_mgmt_html(sections, subject, time_range, notices, command_line)
+    html_body = _render_mgmt_html(sections, subject, time_range, notices, command_line, info)
 
     try:
         import win32com.client

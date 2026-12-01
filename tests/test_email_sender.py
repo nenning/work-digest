@@ -608,3 +608,16 @@ def test_unknown_source_excluded():
             now=_FIXED_NOW,
         )
     assert result is True
+
+
+def test_info_renders_in_footer_not_as_notice():
+    from digest.email_sender import _render_html, _render_mgmt_html
+
+    html = _render_html([], {}, "S", notices=[], info=["7 page(s) excluded by exclude_pages"])
+    assert "7 page(s) excluded by exclude_pages" in html
+    assert 'class="notice"' not in html
+    assert html.index("info-note\">7 page") > html.index('class="footer"')
+
+    mgmt = _render_mgmt_html([], "S", info=["P1: 7 page(s) excluded by exclude_pages"])
+    assert "P1: 7 page(s) excluded by exclude_pages" in mgmt
+    assert 'class="notice"' not in mgmt

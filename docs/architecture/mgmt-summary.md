@@ -98,7 +98,7 @@ version-history walk (`_walk_version_history`) instead:
 - locates the pre-window baseline version.
 
 `exclude_pages` (see `confluence.md`) filters the search results; the count of dropped pages is informational
-(`P1: N page(s) excluded by exclude_pages`, email notice when the summary is sent, console only otherwise, never an
+(`P1: N page(s) excluded by exclude_pages`, muted footer line in the mail when the summary is sent, console `Info:` line either way, never an
 error). With anonymization on, the authors of both the Jira tickets and the Confluence pages are added to the name list
 before any LLM call (`docs/architecture/anonymize.md`).
 

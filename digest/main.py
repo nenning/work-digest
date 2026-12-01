@@ -595,7 +595,6 @@ def _run_mgmt_summary(args, config, cache_file: Path, command_line: str) -> None
         return
 
     notices.extend(anonymizer.take_notices())
-    notices.extend(excluded_info)
 
     # --- Deliver: one email with one section per project that had content ---
     recipient = config.mgmt_summary.recipient or config.email.recipient
@@ -610,7 +609,7 @@ def _run_mgmt_summary(args, config, cache_file: Path, command_line: str) -> None
         sent = send_mgmt_summary_via_smtp(
             sections,
             subject, config.email, config.smtp, recipient,
-            dry_run=args.dry_run, time_range=time_range, notices=notices,
+            dry_run=args.dry_run, time_range=time_range, notices=notices, info=excluded_info,
             m365_token=m365_token, command_line=command_line,
         )
     elif sys.platform == "win32":
@@ -619,7 +618,7 @@ def _run_mgmt_summary(args, config, cache_file: Path, command_line: str) -> None
         sent = send_mgmt_summary_via_com(
             sections,
             subject, config.email, recipient,
-            dry_run=args.dry_run, time_range=time_range, notices=notices,
+            dry_run=args.dry_run, time_range=time_range, notices=notices, info=excluded_info,
             command_line=command_line,
         )
     else:
@@ -629,6 +628,7 @@ def _run_mgmt_summary(args, config, cache_file: Path, command_line: str) -> None
         )
 
     _print_notices(notices)
+    _print_info(excluded_info)
     if not sent:
         raise RuntimeError("Management summary could not be delivered (see the 'Failed to send' error above).")
 
@@ -755,7 +755,6 @@ def _run(args, config, state_file: Path, cache_file: Path, command_line: str) ->
     anonymize_notices = anonymizer.take_notices()
     if summarized:
         notices.extend(anonymize_notices)
-        notices.extend(excluded_info)
     t_sum_end = time.monotonic()
 
     # --- Deliver ---
@@ -785,6 +784,7 @@ def _run(args, config, state_file: Path, cache_file: Path, command_line: str) ->
             dry_run=args.dry_run,
             now=now_local,
             notices=notices,
+            info=excluded_info,
             time_range=time_range,
             timing=timing,
             m365_token=m365_token,
@@ -801,6 +801,7 @@ def _run(args, config, state_file: Path, cache_file: Path, command_line: str) ->
             dry_run=args.dry_run,
             now=now_local,
             notices=notices,
+            info=excluded_info,
             time_range=time_range,
             timing=timing,
             command_line=command_line,
@@ -847,6 +848,7 @@ def _run(args, config, state_file: Path, cache_file: Path, command_line: str) ->
     )
     _print_model_stats(model_stats)
     _print_notices(notices)
+    _print_info(excluded_info)
 
 
 if __name__ == "__main__":

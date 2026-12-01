@@ -228,6 +228,12 @@
       line-height: 1.6;
     }
 
+    .info-note {
+      margin: 8px 0 0;
+      font-size: 11px;
+      color: #94a3b8;
+    }
+
     .cmdline {
       margin: 8px 0 0;
       font-family: "Courier New", Courier, monospace;
@@ -321,6 +327,7 @@
       <!-- Footer -->
       <div class="footer">
         AI-generated summary &middot; all headings link to originals
+        {% for line in info %}<div class="info-note">{{ line }}</div>{% endfor %}
         {% if command_line %}<div class="cmdline">{{ command_line }}</div>{% endif %}
         {% if timing_text %}<pre class="timing-pre">{{ timing_text }}</pre>{% endif %}
       </div>

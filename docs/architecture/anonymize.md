@@ -73,8 +73,8 @@ reach the LLM. Not covered:
   notices (on the console when nothing is sent, or in the raised error), on the console only for `--spec-monitor` and
   `--page-watch`.
 
-Related: the `exclude_pages` dropped-page counts are informational, not anonymization notices: email notice when
-something is mailed, console `Info:` line otherwise, never a reason to fail the run (see `confluence.md`).
+Related: the `exclude_pages` dropped-page counts are informational, not anonymization notices: muted mail footer
+line when something is mailed, console `Info:` line always, never a reason to fail the run (see `confluence.md`).
 
 ## Config validation
 
